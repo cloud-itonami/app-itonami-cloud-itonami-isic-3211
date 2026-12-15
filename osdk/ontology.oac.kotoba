@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-3211
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.jewelleryworkshopplantoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-3211")
+  (:iri-base "https://itonami.cloud/ns/jewellery-workshop-plant-operations#")
+
+  (class :jewellery-workshop-plant-operations/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :jewellery-workshop-plant-operations/entityId)
+    (:required [:jewellery-workshop-plant-operations/entityId :jewellery-workshop-plant-operations/batchCode :jewellery-workshop-plant-operations/metalType :jewellery-workshop-plant-operations/purityGrade :jewellery-workshop-plant-operations/totalWeightGrams :jewellery-workshop-plant-operations/defectRatePercent :jewellery-workshop-plant-operations/itemCount])
+    (:invariant "A batch cannot be marked completed unless defectRatePercent is below the configured threshold and all linked safety concerns are resolved.")
+    (:meaning "Autonomous governor that validates production batch data integrity and enforces defect-rate thresholds before batch completion."))
+
+  (class :jewellery-workshop-plant-operations/WorkshopEquipment
+    (:extends [:kotoba/Resource])
+    (:implements [:jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :jewellery-workshop-plant-operations/entityId)
+    (:required [:jewellery-workshop-plant-operations/entityId :jewellery-workshop-plant-operations/equipmentId :jewellery-workshop-plant-operations/equipmentName :jewellery-workshop-plant-operations/equipmentCategory :jewellery-workshop-plant-operations/lastMaintenanceAt :jewellery-workshop-plant-operations/operationalStatus :jewellery-workshop-plant-operations/maintenanceIntervalDays])
+    (:invariant "No equipment may remain in operational status for longer than its maintenanceIntervalDays without a linked MaintenanceSchedule.")
+    (:meaning "Scheduling coordinator that ensures workshop equipment maintenance intervals are respected and triggers alerts when overdue."))
+
+  (class :jewellery-workshop-plant-operations/MaintenanceSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :jewellery-workshop-plant-operations/entityId)
+    (:required [:jewellery-workshop-plant-operations/entityId :jewellery-workshop-plant-operations/scheduleId :jewellery-workshop-plant-operations/scheduledDate :jewellery-workshop-plant-operations/maintenanceType :jewellery-workshop-plant-operations/estimatedDurationHours :jewellery-workshop-plant-operations/completed :jewellery-workshop-plant-operations/notes])
+    (:invariant "A SafetyConcern with severityLevel critical must be resolved before any linked ProductionBatch can transition to completed status.")
+    (:meaning "Governance actor that escalates safety concerns based on severity and category, ensuring critical concerns block batch completion."))
+
+  (class :jewellery-workshop-plant-operations/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :jewellery-workshop-plant-operations/entityId)
+    (:required [:jewellery-workshop-plant-operations/entityId :jewellery-workshop-plant-operations/concernId :jewellery-workshop-plant-operations/severityLevel :jewellery-workshop-plant-operations/concernCategory :jewellery-workshop-plant-operations/description :jewellery-workshop-plant-operations/reportedAt :jewellery-workshop-plant-operations/resolved])
+    (:invariant "A ShipmentOrder cannot be dispatched unless its source ProductionBatch is completed and all linked SafetyConcerns are resolved.")
+    (:meaning "Coordinates outbound shipment orders by validating batch completeness and linking production data to delivery logistics."))
+
+  (class :jewellery-workshop-plant-operations/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :jewellery-workshop-plant-operations/entityId)
+    (:required [:jewellery-workshop-plant-operations/entityId :jewellery-workshop-plant-operations/orderCode :jewellery-workshop-plant-operations/destinationRegion :jewellery-workshop-plant-operations/totalItems :jewellery-workshop-plant-operations/totalWeightGrams :jewellery-workshop-plant-operations/shippedAt :jewellery-workshop-plant-operations/deliveryStatus])
+    (:invariant "Once an AuditLedgerEntry is marked immutable, no subsequent action may alter its payloadHash or occurredAt fields.")
+    (:meaning "Ensures append-only integrity of the audit ledger by computing payload hashes and preventing post-hoc modification."))
+
+  (class :jewellery-workshop-plant-operations/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :jewellery-workshop-plant-operations/entityId)
+    (:required [:jewellery-workshop-plant-operations/entityId :jewellery-workshop-plant-operations/entryId :jewellery-workshop-plant-operations/actionType :jewellery-workshop-plant-operations/actorIdentity :jewellery-workshop-plant-operations/occurredAt :jewellery-workshop-plant-operations/payloadHash :jewellery-workshop-plant-operations/immutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable append-only record of a governance action or state transition within the plant operations system."))
+
+  (relation :jewellery-workshop-plant-operations/batchUsesEquipment
+    (:from :jewellery-workshop-plant-operations/ProductionBatch)
+    (:to :jewellery-workshop-plant-operations/WorkshopEquipment)
+    (:foreign-key :jewellery-workshop-plant-operations/entityId))
+
+  (relation :jewellery-workshop-plant-operations/equipmentHasMaintenance
+    (:from :jewellery-workshop-plant-operations/WorkshopEquipment)
+    (:to :jewellery-workshop-plant-operations/MaintenanceSchedule)
+    (:foreign-key :jewellery-workshop-plant-operations/entityId))
+
+  (relation :jewellery-workshop-plant-operations/batchContainsSafetyConcern
+    (:from :jewellery-workshop-plant-operations/ProductionBatch)
+    (:to :jewellery-workshop-plant-operations/SafetyConcern)
+    (:foreign-key :jewellery-workshop-plant-operations/entityId))
+
+  (relation :jewellery-workshop-plant-operations/batchFulfillsShipment
+    (:from :jewellery-workshop-plant-operations/ProductionBatch)
+    (:to :jewellery-workshop-plant-operations/ShipmentOrder)
+    (:foreign-key :jewellery-workshop-plant-operations/entityId))
+
+  (relation :jewellery-workshop-plant-operations/actionRecordedInLedger
+    (:from :jewellery-workshop-plant-operations/ProductionBatch)
+    (:to :jewellery-workshop-plant-operations/AuditLedgerEntry)
+    (:foreign-key :jewellery-workshop-plant-operations/entityId))
+
+  (action :jewellery-workshop-plant-operations/log-production-batch
+    (:target :jewellery-workshop-plant-operations/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new production batch with metal type, purity, weight, and defect-rate data into the workshop plant operations ledger."))
+
+  (action :jewellery-workshop-plant-operations/schedule-equipment-maintenance
+    (:target :jewellery-workshop-plant-operations/MaintenanceSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a maintenance schedule entry for a workshop equipment item, specifying type, date, and estimated duration."))
+
+  (action :jewellery-workshop-plant-operations/flag-safety-concern
+    (:target :jewellery-workshop-plant-operations/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a new safety concern with severity and category classification for materials, worker, or consumer safety review."))
+
+  (action :jewellery-workshop-plant-operations/dispatch-shipment-order
+    (:target :jewellery-workshop-plant-operations/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create and dispatch an outbound shipment order linking a production batch to a destination region."))
+
+  (action :jewellery-workshop-plant-operations/seal-audit-ledger-entry
+    (:target :jewellery-workshop-plant-operations/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark an audit ledger entry as immutable, computing its payload hash and sealing it against further modification."))
+
+)
