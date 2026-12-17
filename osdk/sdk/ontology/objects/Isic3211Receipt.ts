@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkshopEquipment } from './WorkshopEquipment.js';
+import type { Isic3211SchemeEntry } from './Isic3211SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace MaintenanceSchedule {
+export namespace Isic3211Receipt {
   export type PropertyKeys =
-    | 'completed'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
-    | 'estimatedDurationHours'
     | 'executionMode'
     | 'governanceStatus'
-    | 'maintenanceType'
-    | 'notes'
-    | 'scheduledDate'
-    | 'scheduleId'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly servicedEquipment: $SingleLinkAccessor<WorkshopEquipment>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic3211SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Completed'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completed: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,18 +58,6 @@ export namespace MaintenanceSchedule {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'EstimatedDurationHours'
-     */
-    readonly estimatedDurationHours: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -81,27 +70,39 @@ export namespace MaintenanceSchedule {
     /**
      *   property status: active
      *
-     *   display name: 'MaintenanceType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maintenanceType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Notes'
+     *   display name: 'ReceiptId'
      */
-    readonly notes: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ScheduledDate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly scheduledDate: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScheduleId'
+     *   display name: 'RootCid'
      */
-    readonly scheduleId: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,38 +115,44 @@ export namespace MaintenanceSchedule {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<MaintenanceSchedule, MaintenanceSchedule.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic3211Receipt, Isic3211Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MaintenanceSchedule.Props = keyof MaintenanceSchedule.Props,
-  > = $Osdk.Instance<MaintenanceSchedule, OPTIONS, K>;
+    K extends keyof Isic3211Receipt.Props = keyof Isic3211Receipt.Props,
+  > = $Osdk.Instance<Isic3211Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MaintenanceSchedule.Props = keyof MaintenanceSchedule.Props,
+    K extends keyof Isic3211Receipt.Props = keyof Isic3211Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface MaintenanceSchedule extends $ObjectTypeDefinition {
+export interface Isic3211Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'MaintenanceSchedule';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic3211Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: MaintenanceSchedule.ObjectSet;
-    props: MaintenanceSchedule.Props;
-    linksType: MaintenanceSchedule.Links;
-    strictProps: MaintenanceSchedule.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'MaintenanceSchedule';
-    description: 'A scheduled maintenance event for a specific piece of workshop equipment.';
-    displayName: 'Maintenance Schedule';
+    objectSet: Isic3211Receipt.ObjectSet;
+    props: Isic3211Receipt.Props;
+    linksType: Isic3211Receipt.Links;
+    strictProps: Isic3211Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic3211Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-3211.';
+    displayName: 'ISIC-3211 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +160,24 @@ export interface MaintenanceSchedule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servicedEquipment: $ObjectMetadata.Link<WorkshopEquipment, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic3211SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Completed'
+       *   display name: 'CanonicalTargetId'
        */
-      completed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,18 +193,6 @@ export interface MaintenanceSchedule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EstimatedDurationHours'
-       */
-      estimatedDurationHours: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,27 +205,39 @@ export interface MaintenanceSchedule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaintenanceType'
+       *   display name: 'OntologyVerificationState'
        */
-      maintenanceType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Notes'
+       *   display name: 'ReceiptId'
        */
-      notes: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScheduledDate'
+       *   display name: 'RepositoryAnchorId'
        */
-      scheduledDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScheduleId'
+       *   display name: 'RootCid'
        */
-      scheduleId: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,22 +250,28 @@ export interface MaintenanceSchedule extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.MaintenanceSchedule';
+    rid: 'ri.Isic3211Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const MaintenanceSchedule = {
+export const Isic3211Receipt = {
   type: 'object',
-  apiName: 'MaintenanceSchedule',
+  apiName: 'Isic3211Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.MaintenanceSchedule',
+    rid: 'ri.Isic3211Receipt',
   },
-} satisfies MaintenanceSchedule & { internalDoNotUseMetadata: { rid: string } } as MaintenanceSchedule;
+} satisfies Isic3211Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic3211Receipt;
