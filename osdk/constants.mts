@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isic-3211" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isic-321-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.jewelleryworkshopplantoperations" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isic3211" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsic3211" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Jewellery Workshop Plant Operations Ontology" as const;
-export const ONTOLOGY_SUMMARY = "An autonomous coordination ontology for ISIC 3211 jewellery-workshop plant operations covering production batches, equipment maintenance, safety flags, and shipment coordination." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/jewellery-workshop-plant-operations-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISIC-3211 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISIC-3211: cloud-itonami-isic-3211: Manufacture of jewellery and related articles" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.SangyoKeizaiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isic3211ToRepositoryAnchor",
+    "fromObject": "Isic3211SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isic3211ToCanonicalParent",
+    "fromObject": "Isic3211SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 10 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isic-3211-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ProductionBatch": "entityId",
-  "WorkshopEquipment": "entityId",
-  "MaintenanceSchedule": "entityId",
-  "SafetyConcern": "entityId",
-  "ShipmentOrder": "entityId",
-  "AuditLedgerEntry": "entityId"
+  "Isic3211SchemeEntry": "schemeEntryId",
+  "Isic3211ConceptNode": "conceptNodeId",
+  "Isic3211CrosswalkEdge": "crosswalkEdgeId",
+  "Isic3211Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "log-production-batch": {
-    "objectType": "ProductionBatch",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isic3211SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "schedule-equipment-maintenance": {
-    "objectType": "MaintenanceSchedule",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Isic3211ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "flag-safety-concern": {
-    "objectType": "SafetyConcern",
-    "primaryKey": "entityId"
-  },
-  "dispatch-shipment-order": {
-    "objectType": "ShipmentOrder",
-    "primaryKey": "entityId"
-  },
-  "seal-audit-ledger-entry": {
-    "objectType": "AuditLedgerEntry",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Isic3211CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
